@@ -22,4 +22,4 @@ None.
 
 ## Impact
 
-The fix belongs in `@storefront-ui/vue` and extends the existing scrollable list style in `@storefront-ui/shared` to desktop. It preserves the public API, sizing rules and keyboard controls. The VSF app on the `petsies-theme` line consumes the matching package pair. Its existing `gift-card-page-presentation` and `storefront-ui-package-consumption` requirements still apply. No theme or publication workflow changes are needed.
+The fix belongs in `@storefront-ui/vue` and preserves the public API, sizing rules and keyboard controls. The VSF app on the `petsies-theme` line consumes the matching package pair. Its existing `gift-card-page-presentation` and `storefront-ui-package-consumption` requirements still apply. The shared styles, theme and publication workflows stay unchanged.

@@ -4,6 +4,8 @@
 
 `SfSelect.vue` schedules the active option scroll in `openDropdown()`. The `open` watcher measures the first row and computes available height and mobile placement in a separate Vue update. On first open, the scroll can run while the list still has no `max-height`. The browser then scrolls the page to the option's position in the unbounded list. Later opens can reuse the previous measurement, masking the timing problem.
 
+The shared mobile styles and the VSF theme's desktop styles already set `overflow: auto` on `.sf-select__options`. Once the height limit applies, long lists scroll internally at both widths.
+
 ## Goals / Non-Goals
 
 Use the same opening sequence for pointer, touch, Enter and Space. Keep the current `size`, available-height calculations, mobile flip decision, body scroll lock and keyboard navigation. Leave visual design, searchable fields and unrelated component code alone.
@@ -12,7 +14,6 @@ Use the same opening sequence for pointer, touch, Enter and Space. Keep the curr
 
 1. **Finish layout before scrolling.** Remove the scroll scheduled by `openDropdown()`. In the watcher's existing visible branch, let Vue show the list, measure it as today, then use `$nextTick` after those assignments so both `max-height` and the flipped class have reached the DOM. This also runs when the measurements stay the same. A fixed height or restoring the page after an early scroll would retain the timing problem.
 2. **Reveal the list, then the active row.** Call `scrollIntoView({ block: "nearest" })` on the existing `scrollableList` ref on every open, independently of selection. Then reuse `scrollActiveOptionIntoView()`. Once the bounded list fits on screen, the browser can reveal the row inside it without further page movement. Targeting only the row can leave part of the list offscreen. Keep arrow, Home and End handling on the existing row-only path.
-3. **Keep overflow inside the component.** The shared `SfSelect.scss` limits `overflow: auto` on `.sf-select__options` to mobile. Apply that declaration at both widths so the height limit creates a scroll container on desktop too. The VSF theme already supplies the desktop rule, so its appearance stays the same and it needs no edits.
 
 ## Risks / Trade-offs
 
