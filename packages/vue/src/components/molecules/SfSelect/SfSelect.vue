@@ -254,6 +254,11 @@ export default {
           this.$nextTick(() => {
             this.optionHeight = this.$slots.default[0].elm.offsetHeight;
             updateMaxAvailableHeightFunction();
+
+            this.$nextTick(() => {
+              this.$refs.scrollableList.scrollIntoView({ block: "nearest" });
+              this.scrollActiveOptionIntoView();
+            });
           });
         }
 
@@ -300,7 +305,6 @@ export default {
 
       this.activeIndex = this.index >= 0 ? this.index : 0;
       this.open = true;
-      this.$nextTick(() => this.scrollActiveOptionIntoView());
     },
     closeDropdown() {
       this.open = false;

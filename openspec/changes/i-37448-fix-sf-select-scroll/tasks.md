@@ -2,8 +2,8 @@
 
 ## 1. Fix opening in Storefront UI
 
-- [ ] 1.1 Extend `SfSelect.spec.js` with a long list and a preselected last row. Observe the rendered height limit and mobile flip class when scrolling starts. Confirm the test catches the current premature scroll and checks that both the list and selection are revealed on first open and reopen.
-- [ ] 1.2 In `SfSelect.vue`, move opening scroll work into the visible watcher's post-measurement Vue update. Reveal the list with nearest alignment, then the active row. Run `yarn test:unit SfSelect.spec.js` in `packages/vue` and confirm that opening waits for layout even on mobile and that reopening works with unchanged measurements.
+- [x] 1.1 Extend `SfSelect.spec.js` with a long list and a preselected last row. Observe the rendered height limit and mobile flip class when scrolling starts. Confirm the test catches the current premature scroll and checks that both the list and selection are revealed on first open and reopen.
+- [x] 1.2 In `SfSelect.vue`, move opening scroll work into the visible watcher's post-measurement Vue update. Reveal the list with nearest alignment, then the active row. Run `yarn test:unit SfSelect.spec.js` in `packages/vue` and confirm that opening waits for layout even on mobile and that reopening works with unchanged measurements.
 
 The broader `SfSelect` filter also runs `_internal/SfSelectOption.spec.js`. Its existing failure comes from mounting the option without its parent and is unrelated to opening the dropdown.
 
