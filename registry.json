@@ -7,6 +7,14 @@
       "packaging": "23af8e86d0f37c201ea49fe5128f6d1613fd6167",
       "pinned": false,
       "release_id": 443663149
+    },
+    "37448-fix-sf-select-scroll_9a6d5a6": {
+      "branches": {
+        "37448-fix-sf-select-scroll": null
+      },
+      "packaging": "9a6d5a65c42338ae525081e665f00ca9097c6d0f",
+      "pinned": false,
+      "release_id": 502014773
     }
   },
   "repository": "BudsiesApp/storefront-ui",
