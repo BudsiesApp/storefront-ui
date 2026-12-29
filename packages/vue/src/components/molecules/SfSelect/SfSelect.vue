@@ -375,11 +375,16 @@ export default {
       }
     },
     updateMaxAvailableHeightForMobile() {
-      const rect = this.$el.getBoundingClientRect();
-      const bottomHeight = document.body.clientHeight - rect.bottom;
+      const dropdown = this.$refs.scrollableList.parentNode;
+      const field = dropdown.parentNode.getBoundingClientRect();
+      const { top, bottom } = dropdown.getBoundingClientRect();
+      // Space between the field and the list, set by the styles
+      const gap = this.isFlipped ? field.top - bottom : top - field.bottom;
+      const bottomHeight = document.body.clientHeight - field.bottom - gap;
+      const topHeight = field.top - gap;
 
-      this.maxAvailableHeight = Math.max(bottomHeight, rect.top);
-      this.isFlipped = rect.top > bottomHeight && bottomHeight < this.maxHeightValue;
+      this.maxAvailableHeight = Math.max(bottomHeight, topHeight);
+      this.isFlipped = topHeight > bottomHeight && bottomHeight < this.maxHeightValue;
     },
     updateMaxAvailableHeightForDesktop() {
       this.maxAvailableHeight = document.body.clientHeight * maxAvailableHeightCoefficient;
