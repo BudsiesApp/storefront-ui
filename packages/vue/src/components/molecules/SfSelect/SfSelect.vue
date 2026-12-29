@@ -98,6 +98,8 @@ import { mapMobileObserver, unMapMobileObserver } from '../../../utilities/mobil
 Vue.component("SfSelectOption", SfSelectOption);
 
 const maxAvailableHeightCoefficient = 0.6;
+// Space between the field and the list on mobile, `--spacer-sm` in SfSelect.scss
+const mobileDropdownGap = 16;
 
 export default {
   name: "SfSelect",
@@ -375,13 +377,10 @@ export default {
       }
     },
     updateMaxAvailableHeightForMobile() {
-      const dropdown = this.$refs.scrollableList.parentNode;
-      const field = dropdown.parentNode.getBoundingClientRect();
-      const { top, bottom } = dropdown.getBoundingClientRect();
-      // Space between the field and the list, set by the styles
-      const gap = this.isFlipped ? field.top - bottom : top - field.bottom;
-      const bottomHeight = document.body.clientHeight - field.bottom - gap;
-      const topHeight = field.top - gap;
+      const rect = this.$el.getBoundingClientRect();
+      const bottomHeight =
+        document.body.clientHeight - rect.bottom - mobileDropdownGap;
+      const topHeight = rect.top - mobileDropdownGap;
 
       this.maxAvailableHeight = Math.max(bottomHeight, topHeight);
       this.isFlipped = topHeight > bottomHeight && bottomHeight < this.maxHeightValue;
