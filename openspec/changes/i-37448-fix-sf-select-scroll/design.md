@@ -8,12 +8,13 @@ The shared mobile styles and the VSF theme's desktop styles already set `overflo
 
 ## Goals / Non-Goals
 
-Use the same opening sequence for pointer, touch, Enter and Space. Keep the current `size`, available-height calculations, mobile flip decision, body scroll lock and keyboard navigation. Leave visual design, searchable fields and unrelated component code alone.
+Use the same opening sequence for pointer, touch, Enter and Space. Keep the current `size`, desktop height limit, body scroll lock and keyboard navigation. Leave visual design, searchable fields and unrelated component code alone.
 
 ## Decisions
 
 1. **Finish layout before scrolling.** Remove the scroll scheduled by `openDropdown()`. In the watcher's existing visible branch, let Vue show the list, measure it as today, then use `$nextTick` after those assignments so both `max-height` and the flipped class have reached the DOM. This also runs when the measurements stay the same. A fixed height or restoring the page after an early scroll would retain the timing problem.
-2. **Reveal the list, then the active row.** Call `scrollIntoView({ block: "nearest" })` on the existing `scrollableList` ref on every open, independently of selection. Then reuse `scrollActiveOptionIntoView()`. Once the bounded list fits on screen, the browser can reveal the row inside it without further page movement. Targeting only the row can leave part of the list offscreen. Keep arrow, Home and End handling on the existing row-only path.
+2. **Size the mobile list to the space beside the field.** Measure the field and the dropdown's offset from it, and take that gap out of the space on both sides before choosing the side and limiting the height. Without it, a list that fills the available space ends outside the viewport, and a sticky field cannot be scrolled to make room.
+3. **Reveal the list, then the active row.** Call `scrollIntoView({ block: "nearest" })` on the existing `scrollableList` ref on every open, independently of selection. Then reuse `scrollActiveOptionIntoView()`. Once the bounded list fits on screen, the browser can reveal the row inside it without further page movement. Targeting only the row can leave part of the list offscreen. Keep arrow, Home and End handling on the existing row-only path.
 
 ## Risks / Trade-offs
 
