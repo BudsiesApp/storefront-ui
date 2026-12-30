@@ -326,10 +326,7 @@ export default {
         Math.min(optionRect.top - listRect.top, 0) +
         Math.max(optionRect.bottom - listRect.bottom, 0);
 
-      // A list taller than the screen cannot be shown whole, so show the option
-      const target = listRect.height > window.innerHeight ? option : list;
-
-      target.scrollIntoView({ block: "nearest", behavior });
+      list.scrollIntoView({ block: "nearest", behavior });
     },
     revealOpenDropdown() {
       const prefersReducedMotion = window.matchMedia(
