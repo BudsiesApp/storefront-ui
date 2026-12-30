@@ -30,7 +30,7 @@ On the first and every subsequent open, `SfSelect` SHALL bring the whole options
 
 ### Requirement: Smooth page movement on open
 
-When opening `SfSelect` requires page movement, the page SHALL scroll smoothly to the nearest position that reveals the list and selection on both first and later opens. Revealing the selected row MUST NOT interrupt this movement. With reduced motion enabled, scrolling SHALL be instant. Arrow keys, Home and End in an open list SHALL always scroll instantly.
+When opening `SfSelect` requires page movement, the page SHALL scroll smoothly to the nearest position that reveals the list and selection on both first and later opens. Revealing the selected row MUST NOT interrupt this movement. With reduced motion enabled, scrolling SHALL be instant. Arrow keys, Home and End in an open list SHALL always scroll instantly, keeping the whole list in view whenever it fits the viewport.
 
 #### Scenario: An opening scroll runs to completion
 
@@ -47,6 +47,11 @@ When opening `SfSelect` requires page movement, the page SHALL scroll smoothly t
 
 - **WHEN** a shopper uses an arrow key, Home or End to move to an option outside the visible part of an open list
 - **THEN** the active option comes into view immediately without a glide, regardless of the motion preference
+
+#### Scenario: A key is pressed while the list is still gliding
+
+- **WHEN** a shopper presses an arrow key, Home or End before the opening scroll has ended
+- **THEN** the page reaches the opening destination immediately, with the entire list and the active option visible
 
 ### Requirement: Reveal the selection within a long list
 
