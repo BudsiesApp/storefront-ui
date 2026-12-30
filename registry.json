@@ -55,6 +55,14 @@
       "packaging": "a56c53588a44e8425bf47c8e8da9bae488ccd7c6",
       "pinned": false,
       "release_id": 502136131
+    },
+    "37448-fix-sf-select-scroll_ae4793f": {
+      "branches": {
+        "37448-fix-sf-select-scroll": null
+      },
+      "packaging": "ae4793febc4cf4f57eabe175829fecbb0839188b",
+      "pinned": false,
+      "release_id": 503424135
     }
   },
   "repository": "BudsiesApp/storefront-ui",
