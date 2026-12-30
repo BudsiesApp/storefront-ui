@@ -120,5 +120,24 @@ describe("SfSelect.vue", () => {
         }
       }
     );
+
+    it.each(["ArrowUp", "ArrowDown", "Home", "End"])(
+      "keeps the whole list in view at once on %s",
+      async (key) => {
+        await settle();
+        const list = placeSelectionBelowList();
+        component.trigger("click");
+        await settle();
+        scrolls = [];
+
+        component.find('[role="combobox"]').trigger("keydown", { key });
+
+        expect(
+          scrolls.map(({ target, options }) => ({ target, options }))
+        ).toEqual([
+          { target: list, options: { block: "nearest", behavior: "auto" } },
+        ]);
+      }
+    );
   });
 });

@@ -309,30 +309,11 @@ export default {
       this.open = false;
       this.activeIndex = -1;
     },
-    scrollActiveOptionIntoView() {
-      if (this.activeIndex < 0) {
-        return;
-      }
-
-      const list = this.$refs.scrollableList;
-
-      if (!list) {
-        return;
-      }
-
-      const option = list.children[this.activeIndex];
-
-      if (!option) {
-        return;
-      }
-
-      option.scrollIntoView({ block: "nearest" });
-    },
-    // The list scrolls to the selection at once, so that the page needs a single
+    // The list scrolls to the option at once, so that the page needs a single
     // scroll: a second one would cut the first one's animation short.
-    revealOpenDropdown() {
+    revealActiveOption(behavior = "auto") {
       const list = this.$refs.scrollableList;
-      const option = list.children[this.activeIndex];
+      const option = list && list.children[this.activeIndex];
 
       if (!option) {
         return;
@@ -345,16 +326,17 @@ export default {
         Math.min(optionRect.top - listRect.top, 0) +
         Math.max(optionRect.bottom - listRect.bottom, 0);
 
+      // A list taller than the screen cannot be shown whole, so show the option
+      const target = listRect.height > window.innerHeight ? option : list;
+
+      target.scrollIntoView({ block: "nearest", behavior });
+    },
+    revealOpenDropdown() {
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
-      // A list taller than the screen cannot be shown whole, so show the selection
-      const target = listRect.height > window.innerHeight ? option : list;
 
-      target.scrollIntoView({
-        block: "nearest",
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-      });
+      this.revealActiveOption(prefersReducedMotion ? "auto" : "smooth");
     },
     move(delta) {
       if (!this.open) {
@@ -372,7 +354,7 @@ export default {
       }
 
       this.activeIndex = next;
-      this.scrollActiveOptionIntoView();
+      this.revealActiveOption();
     },
     moveToFirst() {
       if (!this.open) {
@@ -380,7 +362,7 @@ export default {
       }
 
       this.activeIndex = 0;
-      this.scrollActiveOptionIntoView();
+      this.revealActiveOption();
     },
     moveToLast() {
       if (!this.open) {
@@ -388,7 +370,7 @@ export default {
       }
 
       this.activeIndex = this.options.length - 1;
-      this.scrollActiveOptionIntoView();
+      this.revealActiveOption();
     },
     enter() {
       if (!this.open) {
