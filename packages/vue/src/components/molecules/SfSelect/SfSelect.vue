@@ -98,6 +98,8 @@ import { mapMobileObserver, unMapMobileObserver } from '../../../utilities/mobil
 Vue.component("SfSelectOption", SfSelectOption);
 
 const maxAvailableHeightCoefficient = 0.6;
+// Space between the field and the list on mobile, `--spacer-sm` in SfSelect.scss
+const mobileDropdownGap = 16;
 
 export default {
   name: "SfSelect",
@@ -254,6 +256,8 @@ export default {
           this.$nextTick(() => {
             this.optionHeight = this.$slots.default[0].elm.offsetHeight;
             updateMaxAvailableHeightFunction();
+
+            this.$nextTick(() => this.revealOpenDropdown());
           });
         }
 
@@ -300,30 +304,36 @@ export default {
 
       this.activeIndex = this.index >= 0 ? this.index : 0;
       this.open = true;
-      this.$nextTick(() => this.scrollActiveOptionIntoView());
     },
     closeDropdown() {
       this.open = false;
       this.activeIndex = -1;
     },
-    scrollActiveOptionIntoView() {
-      if (this.activeIndex < 0) {
-        return;
-      }
-
+    // The list scrolls to the option at once, so that the page needs a single
+    // scroll: a second one would cut the first one's animation short.
+    revealActiveOption(behavior = "auto") {
       const list = this.$refs.scrollableList;
-
-      if (!list) {
-        return;
-      }
-
-      const option = list.children[this.activeIndex];
+      const option = list && list.children[this.activeIndex];
 
       if (!option) {
         return;
       }
 
-      option.scrollIntoView({ block: "nearest" });
+      const listRect = list.getBoundingClientRect();
+      const optionRect = option.getBoundingClientRect();
+
+      list.scrollTop +=
+        Math.min(optionRect.top - listRect.top, 0) +
+        Math.max(optionRect.bottom - listRect.bottom, 0);
+
+      list.scrollIntoView({ block: "nearest", behavior });
+    },
+    revealOpenDropdown() {
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      this.revealActiveOption(prefersReducedMotion ? "auto" : "smooth");
     },
     move(delta) {
       if (!this.open) {
@@ -341,7 +351,7 @@ export default {
       }
 
       this.activeIndex = next;
-      this.scrollActiveOptionIntoView();
+      this.revealActiveOption();
     },
     moveToFirst() {
       if (!this.open) {
@@ -349,7 +359,7 @@ export default {
       }
 
       this.activeIndex = 0;
-      this.scrollActiveOptionIntoView();
+      this.revealActiveOption();
     },
     moveToLast() {
       if (!this.open) {
@@ -357,7 +367,7 @@ export default {
       }
 
       this.activeIndex = this.options.length - 1;
-      this.scrollActiveOptionIntoView();
+      this.revealActiveOption();
     },
     enter() {
       if (!this.open) {
@@ -372,10 +382,12 @@ export default {
     },
     updateMaxAvailableHeightForMobile() {
       const rect = this.$el.getBoundingClientRect();
-      const bottomHeight = document.body.clientHeight - rect.bottom;
+      const bottomHeight =
+        document.body.clientHeight - rect.bottom - mobileDropdownGap;
+      const topHeight = rect.top - mobileDropdownGap;
 
-      this.maxAvailableHeight = Math.max(bottomHeight, rect.top);
-      this.isFlipped = rect.top > bottomHeight && bottomHeight < this.maxHeightValue;
+      this.maxAvailableHeight = Math.max(bottomHeight, topHeight);
+      this.isFlipped = topHeight > bottomHeight && bottomHeight < this.maxHeightValue;
     },
     updateMaxAvailableHeightForDesktop() {
       this.maxAvailableHeight = document.body.clientHeight * maxAvailableHeightCoefficient;
