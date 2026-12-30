@@ -7,6 +7,7 @@ On the first open, `SfSelect` can scroll the page to a distant option before the
 ## What Changes
 
 - On every open, show the full height-limited list whenever it fits, moving the page only by the distance needed to reveal it.
+- Let the page glide smoothly to that position. Keep scrolling instant when reduced motion is enabled and when navigating an open list with arrow keys, Home or End.
 - Scroll within the list to show the entire selected option on desktop and mobile, including when the list opens upward.
 - Use the shared behavior for the gift-card time-zone field and remove its local scroll handling and height cap in the consuming app.
 
@@ -14,7 +15,7 @@ On the first open, `SfSelect` can scroll the page to a distant option before the
 
 ### New Capabilities
 
-- `sf-select`: Visibility of the options list and current selection when the dropdown opens.
+- `sf-select`: Visibility of the list and selection, page movement on open and motion preferences during navigation.
 
 ### Modified Capabilities
 
