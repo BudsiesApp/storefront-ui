@@ -1,6 +1,9 @@
 import { mount, shallowMount } from "@vue/test-utils";
 import SfSelect from "./SfSelect.vue";
-import { onMediaMatch } from "../../../utilities/mobile-observer";
+import {
+  onMediaMatch,
+  setupListener,
+} from "../../../utilities/mobile-observer";
 
 describe("SfSelect.vue", () => {
   it("renders a component", () => {
@@ -12,6 +15,7 @@ describe("SfSelect.vue", () => {
     const optionCount = 20;
     let scrolls;
     let component;
+    let prefersReducedMotion;
 
     const settle = async () => {
       for (let tick = 0; tick < 3; tick++) {
@@ -27,6 +31,7 @@ describe("SfSelect.vue", () => {
         scrolls.push({
           target: this,
           options,
+          listScrollTop: select.querySelector("ul").scrollTop,
           maxHeight: select.querySelector("ul").style.maxHeight,
           isFlipped: select.classList.contains("sf-select--is-flipped"),
         });
@@ -35,6 +40,13 @@ describe("SfSelect.vue", () => {
         .spyOn(HTMLElement.prototype, "offsetHeight", "get")
         .mockReturnValue(40);
       jest.spyOn(document.body, "clientHeight", "get").mockReturnValue(800);
+      prefersReducedMotion = false;
+      window.matchMedia = (query) => ({
+        matches: prefersReducedMotion && query.includes("reduced-motion"),
+        addListener() {},
+        removeListener() {},
+      });
+      setupListener();
 
       component = mount(SfSelect, {
         sync: false,
@@ -53,37 +65,55 @@ describe("SfSelect.vue", () => {
       component.destroy();
       onMediaMatch({ matches: false });
       delete Element.prototype.scrollIntoView;
+      delete window.matchMedia;
       jest.restoreAllMocks();
     });
 
+    // Puts the selected last option below the visible part of the 200px list
+    const placeSelectionBelowList = () => {
+      const list = component.find("ul").element;
+
+      jest
+        .spyOn(list, "getBoundingClientRect")
+        .mockReturnValue({ top: 0, bottom: 200, height: 200 });
+      jest
+        .spyOn(list.children[optionCount - 1], "getBoundingClientRect")
+        .mockReturnValue({ top: 760, bottom: 800 });
+      Object.defineProperty(list, "scrollTop", { value: 0, writable: true });
+
+      return list;
+    };
+
     it.each([
-      ["downward on desktop", false, false],
-      ["upward on mobile", true, true],
+      ["downward on desktop", false, false, false, "smooth"],
+      ["upward on mobile", true, true, false, "smooth"],
+      ["at once with reduced motion", false, false, true, "auto"],
     ])(
-      "reveals the list and then the selection after layout, %s",
-      async (_, isMobile, isFlipped) => {
+      "shows the selection and then glides to the list after layout, %s",
+      async (_, isMobile, isFlipped, reducedMotion, behavior) => {
+        prefersReducedMotion = reducedMotion;
         onMediaMatch({ matches: isMobile });
         jest
           .spyOn(component.element, "getBoundingClientRect")
           .mockReturnValue({ top: 700, bottom: 750 });
         await settle();
-
-        const list = component.find("ul").element;
-        const expected = [list, list.children[optionCount - 1]].map(
-          (target) => ({
-            target,
-            options: { block: "nearest" },
-            maxHeight: "200px",
-            isFlipped,
-          })
-        );
+        const list = placeSelectionBelowList();
 
         for (let opening = 0; opening < 2; opening++) {
           scrolls = [];
+          list.scrollTop = 0;
           component.trigger("click");
           await settle();
 
-          expect(scrolls).toEqual(expected);
+          expect(scrolls).toEqual([
+            {
+              target: list,
+              options: { block: "nearest", behavior },
+              listScrollTop: 600,
+              maxHeight: "200px",
+              isFlipped,
+            },
+          ]);
 
           component.trigger("click");
           await settle();

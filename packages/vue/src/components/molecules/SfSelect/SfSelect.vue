@@ -257,10 +257,7 @@ export default {
             this.optionHeight = this.$slots.default[0].elm.offsetHeight;
             updateMaxAvailableHeightFunction();
 
-            this.$nextTick(() => {
-              this.$refs.scrollableList.scrollIntoView({ block: "nearest" });
-              this.scrollActiveOptionIntoView();
-            });
+            this.$nextTick(() => this.revealOpenDropdown());
           });
         }
 
@@ -330,6 +327,34 @@ export default {
       }
 
       option.scrollIntoView({ block: "nearest" });
+    },
+    // The list scrolls to the selection at once, so that the page needs a single
+    // scroll: a second one would cut the first one's animation short.
+    revealOpenDropdown() {
+      const list = this.$refs.scrollableList;
+      const option = list.children[this.activeIndex];
+
+      if (!option) {
+        return;
+      }
+
+      const listRect = list.getBoundingClientRect();
+      const optionRect = option.getBoundingClientRect();
+
+      list.scrollTop +=
+        Math.min(optionRect.top - listRect.top, 0) +
+        Math.max(optionRect.bottom - listRect.bottom, 0);
+
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      // A list taller than the screen cannot be shown whole, so show the selection
+      const target = listRect.height > window.innerHeight ? option : list;
+
+      target.scrollIntoView({
+        block: "nearest",
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
     },
     move(delta) {
       if (!this.open) {
